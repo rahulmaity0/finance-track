@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - FinanceTrack{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-person-circle"></i> My Profile
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Profile Picture Section -->
+                        <div class="row mb-4">
+                            <div class="col-md-3 text-center">
+                                <div class="mb-3">
+                                    {% if user.profile_picture %}
+                                        <img src="{{ user.profile_picture.url }}" alt="Profile Picture" 
+                                             class="rounded-circle border border-primary" 
+                                             style="width: 150px; height: 150px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center border border-primary"
+                                             style="width: 150px; height: 150px;">
+                                            <i class="bi bi-person-fill text-muted" style="font-size: 60px;"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <label for="{{ form.profile_picture.id_for_label }}" class="form-label">Change Photo</label>
+                                {{ form.profile_picture }}
+                                {% if form.profile_picture.errors %}
+                                    <small class="text-danger d-block">{{ form.profile_picture.errors }}</small>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Basic Info -->
+                            <div class="col-md-9">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
+                                        {{ form.first_name }}
+                                        {% if form.first_name.errors %}
+                                            <small class="text-danger d-block">{{ form.first_name.errors }}</small>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name</label>
+                                        {{ form.last_name }}
+                                        {% if form.last_name.errors %}
+                                            <small class="text-danger d-block">{{ form.last_name.errors }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                        <small class="text-danger d-block">{{ form.email.errors }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Contact & Preferences -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.phone_number.id_for_label }}" class="form-label">Phone Number</label>
+                                {{ form.phone_number }}
+                                {% if form.phone_number.errors %}
+                                    <small class="text-danger d-block">{{ form.phone_number.errors }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.date_of_birth.id_for_label }}" class="form-label">Date of Birth</label>
+                                {{ form.date_of_birth }}
+                                {% if form.date_of_birth.errors %}
+                                    <small class="text-danger d-block">{{ form.date_of_birth.errors }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.currency.id_for_label }}" class="form-label">Default Currency</label>
+                            {{ form.currency }}
+                            {% if form.currency.errors %}
+                                <small class="text-danger d-block">{{ form.currency.errors }}</small>
+                            {% endif %}
+                            <small class="text-muted d-block">This will be used for your transactions and reports</small>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Account Info (Read-only) -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label text-muted">Username</label>
+                                <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted">Member Since</label>
+                                <input type="text" class="form-control" value="{{ user.date_joined|date:'M d, Y' }}" disabled>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Save Changes
+                            </button>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

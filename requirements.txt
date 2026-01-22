@@ -1,0 +1,5 @@
+Django==6.0.1
+django-crispy-forms==2.1
+crispy-bootstrap5==2.0.2
+django-filters==23.5
+Pillow==10.1.0

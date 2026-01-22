@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Financial Reports - FinanceTrack{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="h2 mb-4">
+        <i class="bi bi-bar-chart"></i> Financial Reports
+    </h1>
+
+    <!-- Date Filter -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="start_date" class="form-label fw-bold">Start Date</label>
+                    <input type="date" name="start_date" id="start_date" class="form-control" 
+                           value="{{ start_date|date:'Y-m-d' }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="end_date" class="form-label fw-bold">End Date</label>
+                    <input type="date" name="end_date" id="end_date" class="form-control" 
+                           value="{{ end_date|date:'Y-m-d' }}">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-light border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-2"><i class="bi bi-arrow-down-circle"></i> Total Income</p>
+                    <h3 class="text-success mb-0">${{ income|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-2"><i class="bi bi-arrow-up-circle"></i> Total Expenses</p>
+                    <h3 class="text-danger mb-0">${{ expenses|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-2"><i class="bi bi-wallet2"></i> Net</p>
+                    <h3 class="{% if net >= 0 %}text-success{% else %}text-danger{% endif %} mb-0">
+                        {% if net >= 0 %}+{% endif %}${{ net|floatformat:2 }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light border-0">
+                <div class="card-body">
+                    <p class="text-muted mb-2"><i class="bi bi-receipt"></i> Transactions</p>
+                    <h3 class="text-primary mb-0">{{ transaction_count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Breakdown by Category -->
+    <div class="row g-4 mb-4">
+        <!-- Income by Category -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-arrow-down-circle"></i> Income by Category</h5>
+                </div>
+                <div class="card-body">
+                    {% if income_by_category %}
+                        <div class="list-group list-group-flush">
+                            {% for item in income_by_category %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <span style="background-color: {{ item.category__color }}; width: 15px; height: 15px; border-radius: 50%; margin-right: 10px;"></span>
+                                    <strong>{{ item.category__icon }} {{ item.category__name }}</strong>
+                                </div>
+                                <span class="badge bg-success">${{ item.total|floatformat:2 }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="border-top mt-3 pt-3">
+                            <div class="d-flex justify-content-between">
+                                <strong>Total Income:</strong>
+                                <strong class="text-success">${{ income|floatformat:2 }}</strong>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">No income data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Expense by Category -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-arrow-up-circle"></i> Expenses by Category</h5>
+                </div>
+                <div class="card-body">
+                    {% if expenses_by_category %}
+                        <div class="list-group list-group-flush">
+                            {% for item in expenses_by_category %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <span style="background-color: {{ item.category__color }}; width: 15px; height: 15px; border-radius: 50%; margin-right: 10px;"></span>
+                                    <strong>{{ item.category__icon }} {{ item.category__name }}</strong>
+                                </div>
+                                <span class="badge bg-danger">${{ item.total|floatformat:2 }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="border-top mt-3 pt-3">
+                            <div class="d-flex justify-content-between">
+                                <strong>Total Expenses:</strong>
+                                <strong class="text-danger">${{ expenses|floatformat:2 }}</strong>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-4">No expense data available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Trend -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-graph-up"></i> Last 6 Months Trend</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th class="text-end">Income</th>
+                            <th class="text-end">Expenses</th>
+                            <th class="text-end">Net</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for data in monthly_data %}
+                        <tr>
+                            <td class="fw-bold">{{ data.month }}</td>
+                            <td class="text-end">
+                                <span class="badge bg-success">${{ data.income|floatformat:2 }}</span>
+                            </td>
+                            <td class="text-end">
+                                <span class="badge bg-danger">${{ data.expense|floatformat:2 }}</span>
+                            </td>
+                            <td class="text-end">
+                                <span class="badge {% if data.net >= 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                    {% if data.net >= 0 %}+{% endif %}${{ data.net|floatformat:2 }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

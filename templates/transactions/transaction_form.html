@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - FinanceTrack{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-plus-circle"></i> {{ title }}
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Transaction Type -->
+                        <div class="mb-3">
+                            <label for="{{ form.transaction_type.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-tag"></i> Transaction Type
+                            </label>
+                            {{ form.transaction_type }}
+                            {% if form.transaction_type.errors %}
+                                <small class="text-danger d-block">{{ form.transaction_type.errors }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Account -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.account.id_for_label }}" class="form-label fw-bold">
+                                    <i class="bi bi-wallet2"></i> Account
+                                </label>
+                                {{ form.account }}
+                                {% if form.account.errors %}
+                                    <small class="text-danger d-block">{{ form.account.errors }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.category.id_for_label }}" class="form-label fw-bold">
+                                    <i class="bi bi-list"></i> Category
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <small class="text-danger d-block">{{ form.category.errors }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Amount & Date -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.amount.id_for_label }}" class="form-label fw-bold">
+                                    <i class="bi bi-currency-dollar"></i> Amount
+                                </label>
+                                {{ form.amount }}
+                                {% if form.amount.errors %}
+                                    <small class="text-danger d-block">{{ form.amount.errors }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.date.id_for_label }}" class="form-label fw-bold">
+                                    <i class="bi bi-calendar"></i> Date
+                                </label>
+                                {{ form.date }}
+                                {% if form.date.errors %}
+                                    <small class="text-danger d-block">{{ form.date.errors }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-chat-left-text"></i> Description
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <small class="text-danger d-block">{{ form.description.errors }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-pencil"></i> Notes
+                            </label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                                <small class="text-danger d-block">{{ form.notes.errors }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Receipt -->
+                        <div class="mb-3">
+                            <label for="{{ form.receipt.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-image"></i> Receipt/Attachment
+                            </label>
+                            {{ form.receipt }}
+                            <small class="text-muted d-block">Optional: Upload receipt or attachment</small>
+                            {% if form.receipt.errors %}
+                                <small class="text-danger d-block">{{ form.receipt.errors }}</small>
+                            {% endif %}
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Recurring Transaction -->
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.is_recurring }}
+                                <label for="{{ form.is_recurring.id_for_label }}" class="form-check-label fw-bold">
+                                    <i class="bi bi-arrow-repeat"></i> This is a recurring transaction
+                                </label>
+                            </div>
+                            {% if form.is_recurring.errors %}
+                                <small class="text-danger d-block">{{ form.is_recurring.errors }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Recurring Frequency -->
+                        <div class="mb-4" id="recurring-frequency" style="display: none;">
+                            <label for="{{ form.recurring_frequency.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-hourglass"></i> Frequency
+                            </label>
+                            {{ form.recurring_frequency }}
+                            {% if form.recurring_frequency.errors %}
+                                <small class="text-danger d-block">{{ form.recurring_frequency.errors }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Save Transaction
+                            </button>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Show/hide recurring frequency based on checkbox
+    const recurringCheckbox = document.getElementById('id_is_recurring');
+    const recurringFrequency = document.getElementById('recurring-frequency');
+
+    function toggleRecurringFrequency() {
+        if (recurringCheckbox.checked) {
+            recurringFrequency.style.display = 'block';
+        } else {
+            recurringFrequency.style.display = 'none';
+        }
+    }
+
+    // Initialize on page load
+    toggleRecurringFrequency();
+
+    // Add event listener
+    recurringCheckbox.addEventListener('change', toggleRecurringFrequency);
+</script>
+
+<style>
+    .form-control, .form-select {
+        border-radius: 0.375rem;
+        border: 1px solid #e0e0e0;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25);
+    }
+
+    .card-header {
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+    }
+</style>
+{% endblock %}
